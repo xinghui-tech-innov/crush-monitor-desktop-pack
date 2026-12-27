@@ -1,33 +1,46 @@
-# Crush 好感监控器 · macOS 应用包
+# Crush 好感监控器 · 桌面打包（macOS / Windows / Linux）
 
 > **第三方打包**。源码与版权属于原作者 [**FerryCorleone/crush-monitor**](https://github.com/FerryCorleone/crush-monitor)（MIT）。
 > 本仓库只做打包层，不改分析逻辑。
 
-把 crush-monitor 打成双击就能打开的 `CrushMonitor.app`：**自带 Node 运行时，不用装 Node，也不用敲命令**。
+把 crush-monitor 打成双击就能打开的 `CrushMonitor.app`（macOS），也提供 Windows / Linux 的免安装包：
+**自带 Node 运行时，不用装 Node，也不用敲命令**。
 
 ## 下载
 
-到 [Releases](../../releases) 下载对应架构的压缩包，解压后把 `CrushMonitor.app` 拖进「应用程序」：
+到 [Releases](../../releases) 下载对应平台的压缩包：
 
-| 文件 | 架构 | 适用 |
+| 文件 | 平台 | 怎么用 |
 | --- | --- | --- |
-| `CrushMonitor-1.4.0-macOS-x64.tar.gz` | x86_64 | Intel Mac |
-| `CrushMonitor-1.4.0-macOS-arm64.tar.gz` | arm64 | Apple Silicon |
+| `CrushMonitor-1.4.0-macOS-x64.tar.gz` | macOS · Intel | 解压 → 把 `CrushMonitor.app` 拖进「应用程序」→ 右键 → 打开 |
+| `CrushMonitor-1.4.0-macOS-arm64.tar.gz` | macOS · Apple Silicon | 同上 |
+| `CrushMonitor-1.4.0-windows-x64.zip` | Windows x64 | 解压 → 双击 `CrushMonitor.bat` |
+| `CrushMonitor-1.4.0-linux-x64.tar.gz` | Linux x64 | 解压 → `./CrushMonitor/CrushMonitor.sh` |
 
-**首次打开**：在「应用程序」里**右键 → 打开 → 再点「打开」**（未签名应用的常规提示）。
+**macOS 首次打开**：在「应用程序」里**右键 → 打开 → 再点「打开」**（未签名应用的常规提示）。
 如果还是被拦，终端执行一次：
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/CrushMonitor.app"
 ```
 
+**Windows**：解压后双击 `CrushMonitor.bat`。会弹一个黑框（就是服务），关掉黑框就停。
+首次可能被 SmartScreen 拦（未签名），点「更多信息 → 仍要运行」。
+
 ## 它做了什么
 
-- 把 **Node 22.22.2**（约 110 MB）和精简后的运行时依赖（约 21 MB）一起打进 `.app`
+- 把 **Node 22.22.2**（约 110 MB）和精简后的运行时依赖（约 21 MB）一起打进包里
 - 双击 → 启动本地服务 `http://127.0.0.1:3178/` → 自动打开浏览器
 - 已经在跑的话再点一次只会重新打开页面，不会重复启动
-- 模型配置 / API Key 存在 **`~/Library/Application Support/CrushMonitor/model.json`**，不写进 `.app`，升级覆盖也不会丢
-- 退出：Dock 图标右键 → 退出（或活动监视器结束进程）
+- 模型配置 / API Key 不写进程序目录，升级覆盖也不会丢：
+
+| 平台 | 配置文件位置 |
+| --- | --- |
+| macOS | `~/Library/Application Support/CrushMonitor/model.json` |
+| Windows | `%APPDATA%\CrushMonitor\model.json` |
+| Linux | `~/.config/CrushMonitor/model.json` |
+
+- 退出：macOS 用 Dock 图标右键 → 退出；Windows / Linux 关掉那个终端窗口
 
 ## 第一次用
 
@@ -41,40 +54,47 @@ StartLux、Liquid AI、OpenAI Decisions，以及 DeepSeek、通义千问、智�
 
 | 项 | 说明 |
 | --- | --- |
-| `.app` 包装 | 新增 `build/`（Info.plist、启动器、图标、构建脚本） |
-| 自带 Node | 从 nodejs.org 下载对应架构的 node 二进制 |
+| 平台包装 | `build/` 里的 Info.plist、启动器、图标、构建脚本 |
+| 自带 Node | 从 nodejs.org 下载对应平台的 node 二进制 |
 | 精简依赖 | 只装运行时需要的 5 个包（express / zod / @typesafe-ai/sdk / dotenv / tsx） |
-| 配置路径 | 用 `CRUSH_CONFIG_PATH` 指到 `~/Library/Application Support/CrushMonitor/` |
+| 配置路径 | 用 `CRUSH_CONFIG_PATH` 指到用户目录（见上表） |
 | 解析补丁 | `build/parser-slash-date.patch`：让三行格式也认 `2026/11/29 11:55` 这种斜杠日期（英文版微信） |
 
 上游源码逻辑未做其他修改。
 
 ## 自己构建
 
+GitHub Actions 会自动跑（`.github/workflows/build.yml`）：push main 出 artifact，打 `v*` tag 自动发 Release。
+
+本地构建（按平台选一个）：
+
 ```bash
-bash build/build-app.sh
+bash build/build-app.sh            # macOS → dist/CrushMonitor.app
+bash build/build-app-linux.sh      # Linux → dist/CrushMonitor/
+pwsh build/build-app-windows.ps1   # Windows → dist/CrushMonitor/
 ```
 
-脚本会自动：下载上游源码 → `npm ci` → `npm run build` → 组装 `.app` → 装运行时依赖 → 下载 node → 生成图标 → ad-hoc 签名。
+脚本都会自动：下载上游源码 → 打补丁 → `npm ci` → `npm run build` → 组装目录 → 装运行时依赖 → 下载 node。
 
 可调环境变量：
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `VERSION` | `1.4.0` | 写进 Info.plist 的版本号 |
+| `VERSION` | `1.4.0` | 版本号（写进 Info.plist） |
 | `SRC` | `./upstream` | 上游源码目录，不存在会自动下载 |
-| `NODE_BIN` | 自动下载 | 指定已有 node 二进制 |
+| `NODE_BIN` | 自动下载 | 指定已有 node 二进制（仅 macOS / Linux 脚本） |
 | `NODE_VERSION` | `22.22.2` | 自动下载的 node 版本 |
 
-依赖：macOS、Node 22.12+、`python3` + Pillow（生成图标）、`sips` / `iconutil`（系统自带）。
+macOS 本地构建还需要 `python3` + Pillow（生成图标，`build/icon.icns` 已提交进仓库，缺失才会用到）、
+`sips` / `iconutil`（系统自带）。
 
-产物在 `dist/CrushMonitor.app`。
+产物在 `dist/` 下。
 
 ## 已知限制
 
-- **未做代码签名**，首次打开需要右键 → 打开
+- **未做代码签名**（macOS ad-hoc 签名 / Windows 无签名），首次打开需要手动放行
 - 服务只监听 `127.0.0.1:3178`，端口被占用时不会自动换端口
-- 只打包 macOS（Windows 版请看 [RYANFFY/crush-monitor-pack](https://github.com/RYANFFY/crush-monitor-pack)）
+- Windows 只提供免安装 zip，没有安装器 / 快捷方式
 - 分析结果由 AI 生成，仅供娱乐参考；使用时聊天内容会发给你选择的模型平台
 
 ## 许可
