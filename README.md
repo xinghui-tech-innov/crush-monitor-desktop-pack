@@ -30,8 +30,11 @@ xattr -dr com.apple.quarantine "/Applications/CrushMonitor.app"
 ## 它做了什么
 
 - 把 **Node 22.22.2**（约 110 MB）和精简后的运行时依赖（约 21 MB）一起打进包里
-- 双击 → 启动本地服务 `http://127.0.0.1:3178/` → 自动打开浏览器
-- 已经在跑的话再点一次只会重新打开页面，不会重复启动
+- **macOS 是原生窗口应用**：WKWebView 宿主，窗口里直接显示界面，不再弹浏览器标签页
+- Windows / Linux 目前还是「起服务 + 打开默认浏览器」（暂时没做 WebView 宿主）
+- 双击 → 启动本地服务 `http://127.0.0.1:3178/` → 显示界面
+- 已经在跑的话再点一次只会重新显示窗口/页面，不会重复启动
+- 关窗口即退出（macOS 会顺便把后台 node 服务停掉）
 - 模型配置 / API Key 不写进程序目录，升级覆盖也不会丢：
 
 | 平台 | 配置文件位置 |
@@ -40,7 +43,7 @@ xattr -dr com.apple.quarantine "/Applications/CrushMonitor.app"
 | Windows | `%APPDATA%\CrushMonitor\model.json` |
 | Linux | `~/.config/CrushMonitor/model.json` |
 
-- 退出：macOS 用 Dock 图标右键 → 退出；Windows / Linux 关掉那个终端窗口
+- 退出：macOS 关窗口或 ⌘Q；Windows / Linux 关掉那个终端窗口
 
 ## 第一次用
 

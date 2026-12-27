@@ -20,7 +20,7 @@ APP="$ROOT/dist/CrushMonitor.app"
 NODE_VERSION="${NODE_VERSION:-22.22.2}"
 NODE_BIN="${NODE_BIN:-}"
 
-for c in curl npm node sips iconutil; do
+for c in curl npm node swiftc sips iconutil; do
   command -v "$c" >/dev/null || { echo "缺少命令: $c"; exit 1; }
 done
 
@@ -47,7 +47,9 @@ npm run build
 echo "==> 3/6 组装 .app 骨架"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/app"
-cp "$HERE/launcher.sh" "$APP/Contents/MacOS/CrushMonitor"
+# 原生 WKWebView 宿主：真正的窗口应用，不再开浏览器
+swiftc -O -swift-version 5 "$HERE/host-macos.swift" \
+  -o "$APP/Contents/MacOS/CrushMonitor" -framework Cocoa -framework WebKit
 chmod +x "$APP/Contents/MacOS/CrushMonitor"
 sed "s/__VERSION__/$VERSION/g" "$HERE/Info.plist" > "$APP/Contents/Info.plist"
 
