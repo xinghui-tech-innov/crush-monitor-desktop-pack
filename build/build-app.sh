@@ -89,7 +89,11 @@ else
 fi
 chmod +x "$APP/Contents/Resources/node"
 
-bash "$HERE/make-icon.sh" "$APP/Contents/Resources/icon.icns"
+if [ -f "$HERE/icon.icns" ]; then
+  cp "$HERE/icon.icns" "$APP/Contents/Resources/icon.icns"
+else
+  bash "$HERE/make-icon.sh" "$APP/Contents/Resources/icon.icns"
+fi
 
 echo "==> 6/6 ad-hoc 签名"
 codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || echo "    (签名跳过，不影响本地运行)"
