@@ -36,7 +36,36 @@ New-Item -ItemType Directory -Force -Path (Join-Path $Out "app") | Out-Null
 Copy-Item (Join-Path $Src "dist")   (Join-Path $Out "app\dist")   -Recurse
 Copy-Item (Join-Path $Src "server") (Join-Path $Out "app\server") -Recurse
 Copy-Item (Join-Path $Src "shared") (Join-Path $Out "app\shared") -Recurse
-Copy-Item (Join-Path $Here "launcher-windows.bat") (Join-Path $Out "CrushMonitor.bat")
+
+Write-Host "==> 3.5/6 下载 WebView2 SDK 并编译原生窗口宿主"
+$wvVer = "1.0.3240.44"
+$wvZip = Join-Path $env:TEMP "webview2-sdk.zip"
+$wvDir = Join-Path $env:TEMP "webview2-sdk"
+if (-not (Test-Path $wvZip)) {
+  curl.exe -fsSL -o $wvZip "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$wvVer/microsoft.web.webview2.$wvVer.nupkg"
+}
+if (Test-Path $wvDir) { Remove-Item -Recurse -Force $wvDir }
+Expand-Archive -Path $wvZip -DestinationPath $wvDir -Force
+
+Copy-Item (Join-Path $wvDir "lib\net462\Microsoft.Web.WebView2.Core.dll") $Out
+Copy-Item (Join-Path $wvDir "lib\net462\Microsoft.Web.WebView2.WinForms.dll") $Out
+Copy-Item (Join-Path $wvDir "build\native\x64\WebView2Loader.dll") $Out
+
+$csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+$cscArgs = @(
+  "/nologo",
+  "/target:winexe",
+  "/platform:x64",
+  "/out:$Out\CrushMonitor.exe",
+  "/r:System.dll",
+  "/r:System.Drawing.dll",
+  "/r:System.Windows.Forms.dll",
+  "/r:$Out\Microsoft.Web.WebView2.Core.dll",
+  "/r:$Out\Microsoft.Web.WebView2.WinForms.dll",
+  (Join-Path $Here "host-windows.cs")
+)
+& $csc @cscArgs
+if ($LASTEXITCODE -ne 0) { throw "csc 编译失败（exit $LASTEXITCODE）" }
 
 Write-Host "==> 4/6 安装运行时依赖（最小集合）"
 $appDir = Join-Path $Out "app"

@@ -14,8 +14,8 @@
 | --- | --- | --- |
 | `CrushMonitor-1.4.0-macOS-x64.tar.gz` | macOS · Intel | 解压 → 把 `CrushMonitor.app` 拖进「应用程序」→ 右键 → 打开 |
 | `CrushMonitor-1.4.0-macOS-arm64.tar.gz` | macOS · Apple Silicon | 同上 |
-| `CrushMonitor-1.4.0-windows-x64.zip` | Windows x64 | 解压 → 双击 `CrushMonitor.bat` |
-| `CrushMonitor-1.4.0-linux-x64.tar.gz` | Linux x64 | 解压 → `./CrushMonitor/CrushMonitor.sh` |
+| `CrushMonitor-1.4.0-windows-x64.zip` | Windows x64 | 解压 → 双击 `CrushMonitor.exe` |
+| `CrushMonitor-1.4.0-linux-x64.tar.gz` | Linux x64 | 解压 → `./CrushMonitor/CrushMonitor` |
 
 **macOS 首次打开**：在「应用程序」里**右键 → 打开 → 再点「打开」**（未签名应用的常规提示）。
 如果还是被拦，终端执行一次：
@@ -24,17 +24,20 @@
 xattr -dr com.apple.quarantine "/Applications/CrushMonitor.app"
 ```
 
-**Windows**：解压后双击 `CrushMonitor.bat`。会弹一个黑框（就是服务），关掉黑框就停。
+**Windows**：解压后双击 `CrushMonitor.exe`（需要系统里有 WebView2 Runtime，Win11 自带）。
 首次可能被 SmartScreen 拦（未签名），点「更多信息 → 仍要运行」。
+
+**Linux**：解压后跑 `./CrushMonitor/CrushMonitor`（需要系统里有 GTK3 + WebKit2GTK 4.1，
+主流桌面发行版一般都有；没有的话装 `libwebkit2gtk-4.1-0`）。
 
 ## 它做了什么
 
 - 把 **Node 22.22.2**（约 110 MB）和精简后的运行时依赖（约 21 MB）一起打进包里
-- **macOS 是原生窗口应用**：WKWebView 宿主，窗口里直接显示界面，不再弹浏览器标签页
-- Windows / Linux 目前还是「起服务 + 打开默认浏览器」（暂时没做 WebView 宿主）
+- **三平台都是原生窗口应用**：macOS 用 WKWebView，Windows 用 WebView2，Linux 用 WebKit2GTK
+- 窗口里直接显示界面，不再弹浏览器标签页
 - 双击 → 启动本地服务 `http://127.0.0.1:3178/` → 显示界面
-- 已经在跑的话再点一次只会重新显示窗口/页面，不会重复启动
-- 关窗口即退出（macOS 会顺便把后台 node 服务停掉）
+- 已经在跑的话再点一次只会重新显示窗口，不会重复启动
+- 关窗口即退出（会顺便把后台 node 服务停掉）
 - 模型配置 / API Key 不写进程序目录，升级覆盖也不会丢：
 
 | 平台 | 配置文件位置 |
@@ -43,7 +46,7 @@ xattr -dr com.apple.quarantine "/Applications/CrushMonitor.app"
 | Windows | `%APPDATA%\CrushMonitor\model.json` |
 | Linux | `~/.config/CrushMonitor/model.json` |
 
-- 退出：macOS 关窗口或 ⌘Q；Windows / Linux 关掉那个终端窗口
+- 退出：关窗口即可（macOS 也可以 ⌘Q）
 
 ## 第一次用
 
@@ -98,6 +101,7 @@ macOS 本地构建还需要 `python3` + Pillow（生成图标，`build/icon.icns
 - **未做代码签名**（macOS ad-hoc 签名 / Windows 无签名），首次打开需要手动放行
 - 服务只监听 `127.0.0.1:3178`，端口被占用时不会自动换端口
 - Windows 只提供免安装 zip，没有安装器 / 快捷方式
+- Windows 需要系统里有 **WebView2 Runtime**（Win11 自带）；Linux 需要 **GTK3 + WebKit2GTK 4.1**
 - 分析结果由 AI 生成，仅供娱乐参考；使用时聊天内容会发给你选择的模型平台
 
 ## 许可

@@ -43,8 +43,20 @@ echo "==> 3/6 组装目录"
 rm -rf "$OUT"
 mkdir -p "$OUT/app"
 cp -R "$SRC/dist" "$SRC/server" "$SRC/shared" "$OUT/app/"
-cp "$HERE/launcher-linux.sh" "$OUT/CrushMonitor.sh"
-chmod +x "$OUT/CrushMonitor.sh"
+
+echo "==> 3.5/6 编译 GTK 宿主（原生窗口）"
+command -v gcc >/dev/null || { echo "缺少 gcc"; exit 1; }
+command -v pkg-config >/dev/null || { echo "缺少 pkg-config"; exit 1; }
+if pkg-config --exists webkit2gtk-4.1; then
+  WEBKIT_PKG=webkit2gtk-4.1
+elif pkg-config --exists webkit2gtk-4.0; then
+  WEBKIT_PKG=webkit2gtk-4.0
+else
+  echo "缺少 webkit2gtk 开发包（libwebkit2gtk-4.1-dev 或 libwebkit2gtk-4.0-dev）"; exit 1
+fi
+gcc -O2 -o "$OUT/CrushMonitor" "$HERE/host-linux.c" \
+  $(pkg-config --cflags --libs gtk+-3.0 "$WEBKIT_PKG")
+chmod +x "$OUT/CrushMonitor"
 
 echo "==> 4/6 安装运行时依赖（最小集合）"
 cd "$OUT/app"
