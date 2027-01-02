@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root = Split-Path -Parent $Here
 
-$Version = if ($env:VERSION) { $env:VERSION } else { "1.4.0" }
+$Version = if ($env:VERSION) { $env:VERSION } else { "1.4.1" }
 $UpstreamRepo = if ($env:UPSTREAM_REPO) { $env:UPSTREAM_REPO } else { "FerryCorleone/crush-monitor" }
 $UpstreamRef = if ($env:UPSTREAM_REF) { $env:UPSTREAM_REF } else { "main" }
 $Src = if ($env:SRC) { $env:SRC } else { Join-Path $Root "upstream" }
@@ -20,8 +20,6 @@ if (-not (Test-Path (Join-Path $Src "package.json"))) {
   curl.exe -fsSL -o $tgz "https://codeload.github.com/$UpstreamRepo/tar.gz/refs/heads/$UpstreamRef"
   tar.exe -xzf $tgz -C $Src --strip-components=1
 }
-
-node (Join-Path $Here "apply-patch.mjs") (Join-Path $Src "shared\parser.ts")
 
 Write-Host "==> 2/6 安装上游依赖并构建前端"
 Push-Location $Src

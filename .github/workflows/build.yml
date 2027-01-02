@@ -31,19 +31,19 @@ jobs:
       - name: Build .app
         run: bash build/build-app.sh
         env:
-          VERSION: 1.4.0
+          VERSION: 1.4.1
 
       - name: Package
         run: |
           cd dist
-          tar czf "CrushMonitor-1.4.0-macOS-${{ matrix.arch }}.tar.gz" CrushMonitor.app
-          shasum -a 256 "CrushMonitor-1.4.0-macOS-${{ matrix.arch }}.tar.gz"
+          tar czf "CrushMonitor-1.4.1-macOS-${{ matrix.arch }}.tar.gz" CrushMonitor.app
+          shasum -a 256 "CrushMonitor-1.4.1-macOS-${{ matrix.arch }}.tar.gz"
           ls -lh
 
       - uses: actions/upload-artifact@v4
         with:
           name: CrushMonitor-macOS-${{ matrix.arch }}
-          path: dist/CrushMonitor-1.4.0-macOS-${{ matrix.arch }}.tar.gz
+          path: dist/CrushMonitor-1.4.1-macOS-${{ matrix.arch }}.tar.gz
 
       - name: Upload to release
         if: startsWith(github.ref, 'refs/tags/')
@@ -68,18 +68,18 @@ jobs:
         shell: pwsh
         run: ./build/build-app-windows.ps1
         env:
-          VERSION: 1.4.0
+          VERSION: 1.4.1
 
       - name: Package
         shell: pwsh
         run: |
-          Compress-Archive -Path dist/CrushMonitor -DestinationPath "dist/CrushMonitor-1.4.0-windows-x64.zip" -Force
+          Compress-Archive -Path dist/CrushMonitor -DestinationPath "dist/CrushMonitor-1.4.1-windows-x64.zip" -Force
           Get-Item dist/*.zip | Select-Object Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
           name: CrushMonitor-windows-x64
-          path: dist/CrushMonitor-1.4.0-windows-x64.zip
+          path: dist/CrushMonitor-1.4.1-windows-x64.zip
 
       - name: Upload to release
         if: startsWith(github.ref, 'refs/tags/')
@@ -109,18 +109,18 @@ jobs:
       - name: Build
         run: bash build/build-app-linux.sh
         env:
-          VERSION: 1.4.0
+          VERSION: 1.4.1
 
       - name: Package
         run: |
           cd dist
-          tar czf "CrushMonitor-1.4.0-linux-x64.tar.gz" CrushMonitor
+          tar czf "CrushMonitor-1.4.1-linux-x64.tar.gz" CrushMonitor
           ls -lh
 
       - uses: actions/upload-artifact@v4
         with:
           name: CrushMonitor-linux-x64
-          path: dist/CrushMonitor-1.4.0-linux-x64.tar.gz
+          path: dist/CrushMonitor-1.4.1-linux-x64.tar.gz
 
       - name: Upload to release
         if: startsWith(github.ref, 'refs/tags/')

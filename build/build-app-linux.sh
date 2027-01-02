@@ -8,7 +8,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 
-VERSION="${VERSION:-1.4.0}"
+VERSION="${VERSION:-1.4.1}"
 UPSTREAM_REPO="${UPSTREAM_REPO:-FerryCorleone/crush-monitor}"
 UPSTREAM_REF="${UPSTREAM_REF:-main}"
 SRC="${SRC:-$ROOT/upstream}"
@@ -25,13 +25,6 @@ if [ ! -f "$SRC/package.json" ]; then
   mkdir -p "$SRC"
   curl -fsSL "https://codeload.github.com/$UPSTREAM_REPO/tar.gz/refs/heads/$UPSTREAM_REF" \
     | tar xz -C "$SRC" --strip-components=1
-fi
-
-if [ -f "$HERE/parser-slash-date.patch" ]; then
-  if patch -p1 -N --dry-run -s -d "$SRC" < "$HERE/parser-slash-date.patch" >/dev/null 2>&1; then
-    patch -p1 -N -s -d "$SRC" < "$HERE/parser-slash-date.patch"
-    echo "    已应用斜杠日期补丁"
-  fi
 fi
 
 echo "==> 2/6 安装上游依赖并构建前端"

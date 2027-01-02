@@ -3,7 +3,7 @@
 #
 # 产物：dist/CrushMonitor.app
 # 可调环境变量：
-#   VERSION       写入 Info.plist 的版本号（默认 1.4.0）
+#   VERSION       写入 Info.plist 的版本号（默认 1.4.1）
 #   SRC           上游源码目录（默认 ./upstream，不存在会自动从 GitHub 下载）
 #   NODE_BIN      指定 node 二进制（默认按 uname -m 从 nodejs.org 下载）
 #   NODE_VERSION  下载的 node 版本（默认 22.22.2）
@@ -12,7 +12,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 
-VERSION="${VERSION:-1.4.0}"
+VERSION="${VERSION:-1.4.1}"
 UPSTREAM_REPO="${UPSTREAM_REPO:-FerryCorleone/crush-monitor}"
 UPSTREAM_REF="${UPSTREAM_REF:-main}"
 SRC="${SRC:-$ROOT/upstream}"
@@ -29,14 +29,6 @@ if [ ! -f "$SRC/package.json" ]; then
   mkdir -p "$SRC"
   curl -fsSL "https://codeload.github.com/$UPSTREAM_REPO/tar.gz/refs/heads/$UPSTREAM_REF" \
     | tar xz -C "$SRC" --strip-components=1
-fi
-
-if [ -f "$HERE/parser-slash-date.patch" ]; then
-  # -N：已打过的补丁直接跳过，不弹交互式提问（否则会卡住等 stdin）
-  if patch -p1 -N --dry-run -s -d "$SRC" < "$HERE/parser-slash-date.patch" >/dev/null 2>&1; then
-    patch -p1 -N -s -d "$SRC" < "$HERE/parser-slash-date.patch"
-    echo "    已应用斜杠日期补丁"
-  fi
 fi
 
 echo "==> 2/6 安装上游依赖并构建前端"

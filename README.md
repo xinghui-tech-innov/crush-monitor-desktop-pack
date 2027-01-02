@@ -12,10 +12,10 @@
 
 | 文件 | 平台 | 怎么用 |
 | --- | --- | --- |
-| `CrushMonitor-1.4.0-macOS-x64.tar.gz` | macOS · Intel | 解压 → 把 `CrushMonitor.app` 拖进「应用程序」→ 右键 → 打开 |
-| `CrushMonitor-1.4.0-macOS-arm64.tar.gz` | macOS · Apple Silicon | 同上 |
-| `CrushMonitor-1.4.0-windows-x64.zip` | Windows x64 | 解压 → 双击 `CrushMonitor.exe` |
-| `CrushMonitor-1.4.0-linux-x64.tar.gz` | Linux x64 | 解压 → `./CrushMonitor/CrushMonitor` |
+| `CrushMonitor-1.4.1-macOS-x64.tar.gz` | macOS · Intel | 解压 → 把 `CrushMonitor.app` 拖进「应用程序」→ 右键 → 打开 |
+| `CrushMonitor-1.4.1-macOS-arm64.tar.gz` | macOS · Apple Silicon | 同上 |
+| `CrushMonitor-1.4.1-windows-x64.zip` | Windows x64 | 解压 → 双击 `CrushMonitor.exe` |
+| `CrushMonitor-1.4.1-linux-x64.tar.gz` | Linux x64 | 解压 → `./CrushMonitor/CrushMonitor` |
 
 **macOS 首次打开**：在「应用程序」里**右键 → 打开 → 再点「打开」**（未签名应用的常规提示）。
 如果还是被拦，终端执行一次：
@@ -64,9 +64,8 @@ StartLux、Liquid AI、OpenAI Decisions，以及 DeepSeek、通义千问、智�
 | 自带 Node | 从 nodejs.org 下载对应平台的 node 二进制 |
 | 精简依赖 | 只装运行时需要的 5 个包（express / zod / @typesafe-ai/sdk / dotenv / tsx） |
 | 配置路径 | 用 `CRUSH_CONFIG_PATH` 指到用户目录（见上表） |
-| 解析补丁 | `build/parser-slash-date.patch`：让三行格式也认 `2026/11/29 11:55` 这种斜杠日期（英文版微信） |
 
-上游源码逻辑未做其他修改。
+上游源码逻辑未做修改（v1.4.0 时期打过斜杠日期补丁，上游 v1.4.1 已修复，补丁已移除）。
 
 ## 自己构建
 
@@ -86,7 +85,7 @@ pwsh build/build-app-windows.ps1   # Windows → dist/CrushMonitor/
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `VERSION` | `1.4.0` | 版本号（写进 Info.plist） |
+| `VERSION` | `1.4.1` | 版本号（写进 Info.plist） |
 | `SRC` | `./upstream` | 上游源码目录，不存在会自动下载 |
 | `NODE_BIN` | 自动下载 | 指定已有 node 二进制（仅 macOS / Linux 脚本） |
 | `NODE_VERSION` | `22.22.2` | 自动下载的 node 版本 |
